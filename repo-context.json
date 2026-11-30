@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "identity": {
-    "org": "DRVBSS",
+    "org": "fpeebles",
     "name": "dk-synology-mcp",
-    "description": "Comprehensive Synology NAS management through the Model Context Protocol — 87 tools across 15 service categories",
+    "description": "Synology NAS management through the Model Context Protocol: 87 tools across 15 service categories (fork of DRVBSS/dk-synology-mcp)",
     "type": "service",
     "language": "Python 3.10+",
     "framework": "FastMCP (mcp SDK), synology-api, Pydantic",
@@ -11,13 +11,20 @@
   },
   "purpose": "MCP server providing 87 tools for managing Synology NAS: file operations, downloads, backups, Docker, photos, VMs, snapshots, scheduled tasks, users/groups, shared folders, packages, cloud sync, active backup, and system monitoring. Multi-NAS support (up to 9 units).",
   "status": {
-    "phase": "v0.3.0 — runtime bug fixes complete",
+    "phase": "v0.3.0 + tool-wrapper fixes (2026-07-30)",
     "health": "green",
-    "summary": "All 87 tools verified against live DS923+ on DSM 7. Method name audit complete. Task handling, shared folders, and system tools fixed."
+    "summary": "87 tools over stdio. Container ops, downloads, task scheduler and log ordering fixed 2026-07-30. SSE transport is not implemented: main() calls mcp.run() with no arguments."
   },
   "owners": {
-    "product": ["DRVBSS"],
-    "technical": ["DRVBSS"]
+    "product": [
+      "fpeebles"
+    ],
+    "technical": [
+      "fpeebles"
+    ],
+    "upstream": [
+      "DRVBSS"
+    ]
   },
   "structure": {
     "src/synology_mcp/server.py": "FastMCP server entry point",
@@ -27,25 +34,30 @@
     "src/synology_mcp/tools/": "15 tool files — filestation, sysinfo, downloadstation, cloudsync, backup, docker_tools, task_scheduler, photos, package, users_groups, shares, virtualization, snapshot, active_backup, system_tools"
   },
   "build": {
-    "runtime": ["Python 3.10+"],
+    "runtime": [
+      "Python 3.10+"
+    ],
     "commands": {
       "install": "pip install .",
       "install_dev": "pip install -e '.[dev]'",
-      "run": "synology-mcp",
-      "docker_run": "docker compose up -d"
+      "run": "synology-mcp"
     }
   },
   "deployment": {
     "stdio": {
-      "notes": "Default transport — used by Claude Desktop and Claude Code via MCP config"
+      "notes": "Only transport today; used by Claude Desktop and Claude Code via MCP config"
     },
     "sse": {
       "port": 8080,
-      "notes": "Network-accessible SSE transport via Docker"
+      "notes": "NOT implemented: Dockerfile/compose mention --transport sse, but main() ignores flags (README § SSE transport)"
     }
   },
   "interfaces": [
-    { "type": "mcp", "name": "Synology MCP", "summary": "87 MCP tools across 15 categories: file (16), system (6), download (8), cloudsync (5), backup (5), docker (8), tasks (5), photos (4), packages (4), users (4), shares (3), VMs (5), snapshots (4), active backup (6), system tools (4)" }
+    {
+      "type": "mcp",
+      "name": "Synology MCP",
+      "summary": "87 MCP tools across 15 categories: file (16), system (6), download (8), cloudsync (5), backup (5), docker (8), tasks (5), photos (4), packages (4), users (4), shares (3), VMs (5), snapshots (4), active backup (6), system tools (4)"
+    }
   ],
   "tools": [
     {
@@ -53,28 +65,31 @@
       "type": "mcp-server",
       "purpose": "Synology NAS management via Model Context Protocol",
       "commands": {
-        "run_stdio": "synology-mcp",
-        "run_sse": "synology-mcp --transport sse --port 8080"
+        "run_stdio": "synology-mcp"
       }
     }
   ],
   "security": {
     "auth_model": "NAS credentials via environment variables, optional 2FA OTP",
-    "sensitive_paths": [".env"],
+    "sensitive_paths": [
+      ".env"
+    ],
     "trust_boundaries": [
       "NAS credentials stored in .env or Claude Desktop config — never committed",
       "Admin or delegated admin account required on each NAS",
       "HTTPS with optional cert verification (self-signed common on home NAS)"
     ]
   },
-  "relationships": {},
+  "relationships": {
+    "upstream": "DRVBSS/dk-synology-mcp"
+  },
   "hard_rules": [
     "Every tool accepts optional 'nas' parameter — default NAS used if omitted",
     "NEVER commit .env with NAS credentials",
     "MIT licensed — open source"
   ],
   "last_verified": {
-    "at": "2026-04-11T23:30:00Z",
+    "at": "2026-11-29T00:00:00Z",
     "by": "claude"
   }
 }
